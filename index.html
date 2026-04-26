@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Pakar - Diagnosis Smartphone</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Sistem Pakar</h1>
+            <p class="subtitle">Diagnosis Kerusakan Smartphone Anda</p>
+        </header>
+
+        <div class="card">
+            <h3 style="margin-bottom: 1.5rem;">Pilih Gejala yang Dirasakan:</h3>
+            
+            <div class="checkbox-list" id="gejala-list">
+                <label class="check-item">
+                    <input type="checkbox" value="G01"> Baterai sangat cepat habis (drop)
+                </label>
+                <label class="check-item">
+                    <input type="checkbox" value="G02"> HP terasa sangat panas saat diisi daya
+                </label>
+                <label class="check-item">
+                    <input type="checkbox" value="G03"> Layar bergaris, bergetar, atau berkedip
+                </label>
+                <label class="check-item">
+                    <input type="checkbox" value="G04"> Sebagian layar tidak merespon sentuhan
+                </label>
+                <label class="check-item">
+                    <input type="checkbox" value="G05"> HP tidak mengisi daya sama sekali saat dicolok
+                </label>
+                <label class="check-item">
+                    <input type="checkbox" value="G06"> Lubang charger terasa longgar atau goyang
+                </label>
+                <label class="check-item">
+                    <input type="checkbox" value="G07"> HP sering restart sendiri atau macet total (freeze)
+                </label>
+            </div>
+
+            <button class="btn" style="margin-top: 2rem; background: linear-gradient(135deg, var(--secondary), var(--accent));" onclick="diagnosaPakar()">Mulai Diagnosa</button>
+
+            <div id="result" class="result-box" style="border-left: 5px solid var(--secondary);">
+                <h3 style="color: var(--secondary); margin-bottom: 0.5rem;">Hasil Diagnosa Pakar:</h3>
+                <div id="diagnosis-title" style="font-size: 1.5rem; font-weight: 700; margin-bottom: 1rem;">
+                    Analisis...
+                </div>
+                <div id="diagnosis-solution" style="color: var(--text-muted); line-height: 1.6;">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function diagnosaPakar() {
+            const checkboxes = document.querySelectorAll('#gejala-list input[type="checkbox"]');
+            const selectedGejala = Array.from(checkboxes)
+                                        .filter(cb => cb.checked)
+                                        .map(cb => cb.value);
+
+            const resultBox = document.getElementById('result');
+            const titleEl = document.getElementById('diagnosis-title');
+            const solutionEl = document.getElementById('diagnosis-solution');
+
+            if (selectedGejala.length === 0) {
+                alert("Silakan pilih minimal satu gejala!");
+                return;
+            }
+
+            resultBox.classList.add('active');
+
+            // Rule Engine (Forward Chaining Logic)
+            let hasil = "";
+            let solusi = "";
+
+            const has = (code) => selectedGejala.includes(code);
+
+            if (has('G01') && has('G02')) {
+                hasil = "Kerusakan Baterai (Baterai Health Menurun)";
+                solusi = "Baterai Anda sudah mengalami degradasi atau kerusakan sel. Disarankan untuk mengganti baterai original di service center terdekat untuk menghindari resiko meledak/kembung.";
+            } else if (has('G03') || has('G04')) {
+                hasil = "Kerusakan Modul Layar (LCD/Touchscreen)";
+                solusi = "Terjadi kerusakan pada hardware display. Jika bergaris, biasanya karena tekanan atau jatuh. Solusinya adalah penggantian satu set LCD. Hindari menekan layar terlalu keras.";
+            } else if (has('G05') && has('G06')) {
+                hasil = "Kerusakan Konektor Charger (Charging Port)";
+                solusi = "Konektor charger Anda kemungkinan longgar atau kotor. Cobalah bersihkan dengan kuas halus. Jika tetap tidak bisa, bagian IC Charger atau port fisik harus diganti oleh teknisi.";
+            } else if (has('G07')) {
+                hasil = "Masalah Sistem Operasi (Software/EMMC)";
+                solusi = "Sistem Android/iOS Anda mengalami 'crash' atau memori internal mulai lemah. Coba lakukan Factory Reset. Jika tetap sama, kemungkinan perlu dilakukan 'Flashing' ulang firmware.";
+            } else {
+                hasil = "Kerusakan Tidak Terdefinisi / Komplikasi";
+                solusi = "Gejala yang Anda pilih menunjukkan indikasi kerusakan ganda atau tidak spesifik. Disarankan membawa perangkat ke teknisi profesional untuk pengecekan multimeter lebih lanjut.";
+            }
+
+            titleEl.textContent = hasil;
+            solutionEl.innerHTML = `<strong>Rekomendasi Tindakan:</strong><br>${solusi}`;
+        }
+    </script>
+</body>
+</html>
